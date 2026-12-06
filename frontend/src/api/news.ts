@@ -27,6 +27,8 @@ export interface NewsResponse {
   message?: string
   data?: NewsArticle[]
   page?: NewsPage
+  /** Symbols the server could not find in the master contract and left out. */
+  not_found?: string[]
 }
 
 export const newsApi = {

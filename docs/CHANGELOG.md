@@ -13,6 +13,10 @@ fix, live in [docs/releases](releases/).
 - **A News tool on the Tools page** shows Upstox's market news for your
   holdings, your open positions or up to 10 NSE and BSE symbols you choose,
   ten articles a page.
+- **Symbols are searched and picked**, never typed: the box searches the
+  master contract and adds OpenAlgo symbols only, which the server maps to
+  Upstox. A symbol missing from the master contract is left out and named
+  while the others' news still shows.
 - **Upstox only.** No other supported broker publishes news, so the card is
   shown only while you are logged in with Upstox, and the page and its
   endpoint refuse other brokers with a sentence saying so.

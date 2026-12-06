@@ -50,12 +50,34 @@ def _broker_message(body: Any) -> str:
     return ""
 
 
+def _article_list(data: Any) -> list[dict[str, Any]] | None:
+    """The articles in ``data``: the list itself, or the first list one level inside it.
+
+    The SDKs type ``data`` as a bare object, so a list wrapped in an object
+    (``{"news": [...]}``) is read the same way as a bare list.
+    """
+    if isinstance(data, list):
+        return [item for item in data if isinstance(item, dict)]
+    if isinstance(data, dict):
+        for value in data.values():
+            if isinstance(value, list):
+                return [item for item in value if isinstance(item, dict)]
+    return None
+
+
 def _articles_and_page(body: dict[str, Any]) -> tuple[list[dict[str, Any]], dict[str, Any]]:
     """Read the article list and the page block from a success body."""
     data = body.get("data")
-    articles = [item for item in data if isinstance(item, dict)] if isinstance(data, list) else []
+    articles = _article_list(data)
+    if articles is None:
+        if data:
+            shape = sorted(data) if isinstance(data, dict) else type(data).__name__
+            logger.warning(f"Upstox news answered success with no article list in data: {shape}")
+        articles = []
     metadata = body.get("metadata")
     page = metadata.get("page") if isinstance(metadata, dict) else None
+    if page is None and isinstance(data, dict):
+        page = data.get("page")
     return articles, page if isinstance(page, dict) else {}
 
 

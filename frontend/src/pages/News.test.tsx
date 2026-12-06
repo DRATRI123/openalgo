@@ -4,9 +4,11 @@
  * The API module is stubbed, the broker store and the page are real. The
  * page asks for news only while Upstox is the logged-in broker, opens each
  * article in a new tab without handing it OpenAlgo's window, sends the
- * symbols a trader adds, and shows the server's own sentence when it refuses.
+ * symbols a trader picks from the master-contract search and never typed
+ * text, and shows the server's own sentence when it refuses.
  */
 
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { MemoryRouter } from 'react-router'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
@@ -14,9 +16,10 @@ import { toolsForBroker, toolsForEveryBroker } from '@/lib/tools'
 import { useBrokerStore } from '@/stores/brokerStore'
 import News, { formatPublished } from './News'
 
-const harness = vi.hoisted(() => ({ getNews: vi.fn() }))
+const harness = vi.hoisted(() => ({ getNews: vi.fn(), searchSymbols: vi.fn() }))
 
 vi.mock('@/api/news', () => ({ newsApi: { getNews: harness.getNews } }))
+vi.mock('@/api/chartink', () => ({ chartinkApi: { searchSymbols: harness.searchSymbols } }))
 
 const ARTICLE = {
   heading: 'Company posts record quarter',
@@ -39,10 +42,13 @@ function loginAs(broker: string) {
 }
 
 function renderPage() {
+  const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } })
   return render(
-    <MemoryRouter>
-      <News />
-    </MemoryRouter>
+    <QueryClientProvider client={queryClient}>
+      <MemoryRouter>
+        <News />
+      </MemoryRouter>
+    </QueryClientProvider>
   )
 }
 
@@ -52,6 +58,9 @@ beforeEach(() => {
     data: [ARTICLE],
     page: { page_number: 1, page_size: 10, total_records: 1, total_pages: 1 },
   })
+  harness.searchSymbols.mockResolvedValue([
+    { symbol: 'RELIANCE', name: 'RELIANCE INDUSTRIES LTD', exchange: 'NSE' },
+  ])
 })
 
 afterEach(() => {
@@ -86,14 +95,14 @@ describe('News', () => {
     })
   })
 
-  it('sends the symbols a trader adds', async () => {
+  it('sends the OpenAlgo symbol a trader picks from the search', async () => {
     loginAs('upstox')
     renderPage()
     await screen.findByRole('link', { name: ARTICLE.heading })
 
     fireEvent.click(screen.getByRole('button', { name: 'Symbols' }))
-    fireEvent.change(screen.getByLabelText('Symbol'), { target: { value: 'reliance' } })
-    fireEvent.click(screen.getByRole('button', { name: 'Add' }))
+    fireEvent.change(screen.getByLabelText('Search symbol'), { target: { value: 'relia' } })
+    fireEvent.mouseDown(await screen.findByRole('option', { name: /RELIANCE INDUSTRIES/ }))
 
     await waitFor(() =>
       expect(harness.getNews).toHaveBeenLastCalledWith({
@@ -103,6 +112,43 @@ describe('News', () => {
         page_size: 10,
       })
     )
+    expect(harness.searchSymbols).toHaveBeenCalledWith('RELIA', 'NSE')
+  })
+
+  it('never adds typed text that the search did not find', async () => {
+    loginAs('upstox')
+    harness.searchSymbols.mockResolvedValue([])
+    renderPage()
+    await screen.findByRole('link', { name: ARTICLE.heading })
+    fireEvent.click(screen.getByRole('button', { name: 'Symbols' }))
+    const box = screen.getByLabelText('Search symbol')
+
+    fireEvent.change(box, { target: { value: 'BSE LIMITED' } })
+    expect(await screen.findByText(/Nothing on NSE matches BSE LIMITED/)).toBeInTheDocument()
+    fireEvent.keyDown(box, { key: 'Enter' })
+
+    expect(screen.queryByText(/BSE LIMITED NSE/)).not.toBeInTheDocument()
+    expect(harness.getNews).not.toHaveBeenCalledWith(
+      expect.objectContaining({ category: 'instrument_keys' })
+    )
+  })
+
+  it('names the symbols the server left out', async () => {
+    loginAs('upstox')
+    renderPage()
+    await screen.findByRole('link', { name: ARTICLE.heading })
+    harness.getNews.mockResolvedValue({
+      status: 'success',
+      data: [ARTICLE],
+      page: { page_number: 1, page_size: 10, total_records: 1, total_pages: 1 },
+      not_found: ['OLDNAME NSE'],
+    })
+
+    fireEvent.click(screen.getByRole('button', { name: 'Symbols' }))
+    fireEvent.change(screen.getByLabelText('Search symbol'), { target: { value: 'relia' } })
+    fireEvent.mouseDown(await screen.findByRole('option', { name: /RELIANCE INDUSTRIES/ }))
+
+    expect(await screen.findByText(/left out: OLDNAME NSE/)).toBeInTheDocument()
   })
 
   it("shows the server's sentence when it refuses", async () => {

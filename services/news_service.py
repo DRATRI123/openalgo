@@ -113,19 +113,18 @@ def _page_block(page: dict[str, Any], page_number: int, page_size: int) -> dict[
     }
 
 
-def _instrument_keys(symbols: list[dict[str, str]]) -> tuple[list[str], str | None]:
-    """Upstox instrument keys for the symbols, or the sentence for the first one not found."""
+def _instrument_keys(symbols: list[dict[str, str]]) -> tuple[list[str], list[str]]:
+    """Upstox instrument keys for the symbols, and the symbols not in the master contract."""
     keys: list[str] = []
+    not_found: list[str] = []
     for entry in symbols:
         symbol, exchange = entry["symbol"], entry["exchange"]
         key = get_token(symbol, exchange)
-        if not key:
-            return [], (
-                f"{symbol} was not found on {exchange}. Check the symbol, "
-                "or download the master contract again from Master Contract."
-            )
-        keys.append(str(key))
-    return keys, None
+        if key:
+            keys.append(str(key))
+        else:
+            not_found.append(f"{symbol} {exchange}")
+    return keys, not_found
 
 
 def get_news(
@@ -168,10 +167,15 @@ def get_news(
         )
 
     keys: list[str] = []
+    not_found: list[str] = []
     if category == "instrument_keys":
         keys, not_found = _instrument_keys(symbols)
-        if not_found:
-            return _error(not_found, 400)
+        if not keys:
+            return _error(
+                f"{', '.join(not_found)} could not be found in the master contract. Pick each "
+                "symbol from the search list, or download the master contract again.",
+                400,
+            )
 
     try:
         reply = news_api.fetch_news(auth_token, category, keys, page_number, page_size)
@@ -189,6 +193,7 @@ def get_news(
             "status": "success",
             "data": articles,
             "page": _page_block(reply.page, page_number, page_size),
+            "not_found": not_found,
         },
         200,
     )

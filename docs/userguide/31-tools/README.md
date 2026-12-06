@@ -202,7 +202,7 @@ Scan NFO and MCX futures calendar spreads using near/far expiry pairs.
 Market news from Upstox's news feed. Upstox is the one supported broker that publishes news, so the card appears on the Tools page only while you are logged in with Upstox, and the page asks you to log in with Upstox otherwise. It is not counted among the 20 tools above.
 
 - **My Holdings** shows news about the stocks you hold, and **My Positions** about your open positions. Upstox chooses the stocks from your account.
-- **Symbols** shows news for up to 10 NSE or BSE symbols you add. A symbol must be in the downloaded master contract.
+- **Symbols** shows news for up to 10 NSE or BSE symbols. Type part of a name in the search box and pick the OpenAlgo symbol from the list, for example BSE for BSE Limited; OpenAlgo maps it to Upstox for you. Typed text that is not in the list is never added. A symbol later missing from the master contract is left out and named above the news.
 - Each article shows its heading, summary, picture and published time in IST. The heading opens the full article on the publisher's site in a new tab.
 - Pages of 10 articles move with **Previous** and **Next**. **Refresh** asks Upstox again.
 - When the Upstox session ends, at about 3:00 AM IST each day, the page says so. Log in to Upstox again to see the news.

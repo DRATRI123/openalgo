@@ -1,4 +1,4 @@
-import { type FormEvent, useCallback, useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router'
 import {
   type NewsArticle,
@@ -7,10 +7,10 @@ import {
   type NewsSymbol,
   newsApi,
 } from '@/api/news'
+import { NewsSymbolSearch } from '@/components/news/NewsSymbolSearch'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card'
-import { Input } from '@/components/ui/input'
 import {
   Select,
   SelectContent,
@@ -106,12 +106,12 @@ export default function News() {
 
   const [view, setView] = useState<NewsCategory>('holdings')
   const [symbols, setSymbols] = useState<NewsSymbol[]>([])
-  const [symbolText, setSymbolText] = useState('')
   const [exchange, setExchange] = useState<NewsSymbol['exchange']>('NSE')
   const [pageNumber, setPageNumber] = useState(1)
   const [articles, setArticles] = useState<NewsArticle[]>([])
   const [page, setPage] = useState<NewsPage | null>(null)
   const [error, setError] = useState<string | null>(null)
+  const [notFound, setNotFound] = useState<string[]>([])
   const [isLoading, setIsLoading] = useState(false)
   const requestIdRef = useRef(0)
 
@@ -140,10 +140,12 @@ export default function News() {
       if (requestIdRef.current !== requestId) return
       setArticles(response.data ?? [])
       setPage(response.page ?? null)
+      setNotFound(response.not_found ?? [])
     } catch (err) {
       if (requestIdRef.current !== requestId) return
       setArticles([])
       setPage(null)
+      setNotFound([])
       setError(newsErrorSentence(err))
     } finally {
       if (requestIdRef.current === requestId) setIsLoading(false)
@@ -159,10 +161,8 @@ export default function News() {
     setPageNumber(1)
   }
 
-  const addSymbol = (event: FormEvent) => {
-    event.preventDefault()
-    const symbol = symbolText.trim().toUpperCase()
-    if (!symbol) return
+  const addSymbol = (symbol: string) => {
+    setError(null)
     if (symbols.length >= MAX_SYMBOLS) {
       setError(`Add at most ${MAX_SYMBOLS} symbols at a time. Remove one to add another.`)
       return
@@ -171,7 +171,6 @@ export default function News() {
       setSymbols([...symbols, { symbol, exchange }])
       setPageNumber(1)
     }
-    setSymbolText('')
   }
 
   const removeSymbol = (target: NewsSymbol) => {
@@ -229,14 +228,7 @@ export default function News() {
           {view === 'instrument_keys' && (
             <Card>
               <CardContent className="py-4 space-y-3">
-                <form onSubmit={addSymbol} className="flex flex-wrap gap-2">
-                  <Input
-                    value={symbolText}
-                    onChange={(e) => setSymbolText(e.target.value)}
-                    placeholder="Symbol, for example RELIANCE"
-                    aria-label="Symbol"
-                    className="w-56"
-                  />
+                <div className="flex flex-wrap gap-2">
                   <Select
                     value={exchange}
                     onValueChange={(value) => setExchange(value as NewsSymbol['exchange'])}
@@ -249,8 +241,8 @@ export default function News() {
                       <SelectItem value="BSE">BSE</SelectItem>
                     </SelectContent>
                   </Select>
-                  <Button type="submit">Add</Button>
-                </form>
+                  <NewsSymbolSearch exchange={exchange} onPick={addSymbol} />
+                </div>
                 {symbols.length > 0 ? (
                   <div className="flex flex-wrap gap-2">
                     {symbols.map((s) => (
@@ -273,11 +265,18 @@ export default function News() {
                   </div>
                 ) : (
                   <p className="text-sm text-muted-foreground">
-                    Add up to {MAX_SYMBOLS} NSE or BSE symbols to see their news.
+                    Search and pick up to {MAX_SYMBOLS} NSE or BSE symbols to see their news.
                   </p>
                 )}
               </CardContent>
             </Card>
+          )}
+
+          {view === 'instrument_keys' && notFound.length > 0 && !error && (
+            <p className="text-sm text-muted-foreground">
+              Not found in the master contract, so left out: {notFound.join(', ')}. Remove them, or
+              download the master contract again.
+            </p>
           )}
 
           {error && (

@@ -108,6 +108,14 @@ class TestFetchNews:
 
         assert news_api.fetch_news("token-1", "positions").outcome == outcome
 
+    def test_articles_wrapped_in_an_object_are_read(self, fake_client):
+        body = {"status": "success", "data": {"news": SUCCESS_BODY["data"]}}
+        fake_client(FakeResponse(200, body))
+
+        reply = news_api.fetch_news("token-1", "holdings")
+
+        assert [a["heading"] for a in reply.articles] == ["Company posts record quarter"]
+
     def test_transport_failure_reads_as_unreachable(self, fake_client):
         fake_client(httpx.ConnectError("no route"))
 
@@ -168,14 +176,25 @@ class TestNewsService:
 
         assert service["calls"][0][2] == ["NSE_EQ|INE002A01018"]
 
-    def test_unknown_symbol_is_named(self, service):
+    def test_refused_and_named_when_no_symbol_is_known(self, service):
         ok, body, status = news_service.get_news(
             "key", "instrument_keys", [{"symbol": "NOSUCH", "exchange": "NSE"}]
         )
 
         assert (ok, status) == (False, 400)
-        assert "NOSUCH" in body["message"]
+        assert "NOSUCH NSE" in body["message"]
         assert service["calls"] == []
+
+    def test_unknown_symbol_is_left_out_and_named_while_the_rest_are_read(self, service):
+        ok, body, status = news_service.get_news(
+            "key",
+            "instrument_keys",
+            [{"symbol": "RELIANCE", "exchange": "NSE"}, {"symbol": "NOSUCH", "exchange": "BSE"}],
+        )
+
+        assert (ok, status) == (True, 200)
+        assert service["calls"][0][2] == ["NSE_EQ|INE002A01018"]
+        assert body["not_found"] == ["NOSUCH BSE"]
 
     def test_symbol_view_needs_a_symbol(self, service):
         ok, _, status = news_service.get_news("key", "instrument_keys", [])
@@ -244,21 +263,32 @@ class TestCleanArticle:
 
 class TestRouteSymbols:
     def test_symbols_are_upper_cased(self):
-        assert news_blueprint._symbols([{"symbol": " reliance ", "exchange": "nse"}]) == [
-            {"symbol": "RELIANCE", "exchange": "NSE"}
-        ]
+        assert news_blueprint._symbols([{"symbol": " reliance ", "exchange": "nse"}]) == (
+            [{"symbol": "RELIANCE", "exchange": "NSE"}],
+            None,
+        )
 
     @pytest.mark.parametrize(
-        "raw",
+        ("raw", "named"),
         [
-            "RELIANCE",
-            [{"symbol": "RELIANCE", "exchange": "NFO"}],
-            [{"symbol": "<script>", "exchange": "NSE"}],
-            [{"symbol": "A", "exchange": "NSE"}] * (news_service.MAX_SYMBOLS + 1),
+            ("RELIANCE", "search list"),
+            ([{"symbol": "RELIANCE", "exchange": "NFO"}], "RELIANCE needs the NSE or BSE"),
+            (
+                [{"symbol": "BSE LIMITED", "exchange": "NSE"}],
+                "BSE LIMITED is not an OpenAlgo symbol",
+            ),
+            (
+                [{"symbol": "NSE_EQ|INE118H01025", "exchange": "NSE"}],
+                "NSE_EQ|INE118H01025 is not an OpenAlgo symbol",
+            ),
+            ([{"symbol": "A", "exchange": "NSE"}] * (news_service.MAX_SYMBOLS + 1), "at most"),
         ],
     )
-    def test_malformed_symbols_are_refused(self, raw):
-        assert news_blueprint._symbols(raw) is None
+    def test_malformed_symbols_are_refused_by_name(self, raw, named):
+        symbols, refusal = news_blueprint._symbols(raw)
+
+        assert symbols == []
+        assert refusal is not None and named in refusal
 
     def test_no_symbols_is_an_empty_list(self):
-        assert news_blueprint._symbols(None) == []
+        assert news_blueprint._symbols(None) == ([], None)
