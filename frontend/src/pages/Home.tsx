@@ -33,7 +33,7 @@ import {
   SheetTitle,
   SheetTrigger,
 } from '@/components/ui/sheet'
-import { tools } from '@/lib/tools'
+import { toolsForEveryBroker } from '@/lib/tools'
 import { useThemeStore } from '@/stores/themeStore'
 
 const integrations = [
@@ -59,8 +59,9 @@ const integrations = [
 const VARSITY_COURSES = 13
 
 // The surfaces that share one broker session and feed inside a single
-// self-hosted instance. Counts come from the code: tools.length is the /tools
-// registry, nodeTypes in components/flow/nodes is the Flow palette, and the
+// self-hosted instance. Counts come from the code: toolsForEveryBroker.length
+// is the /tools registry less the tools only one broker's login opens,
+// nodeTypes in components/flow/nodes is the Flow palette, and the
 // indicator count is what openalgo-charts ships.
 const platformDesks = [
   {
@@ -81,7 +82,7 @@ const platformDesks = [
   {
     icon: Sigma,
     title: 'Options trading platform',
-    desc: `${tools.length} built-in tools: option chain, Greeks, OI tracker, max pain, vol surface, GEX, IV smile, straddles and arbitrage, plus portfolio and SIP backtesters.`,
+    desc: `${toolsForEveryBroker.length} built-in tools: option chain, Greeks, OI tracker, max pain, vol surface, GEX, IV smile, straddles and arbitrage, plus portfolio and SIP backtesters.`,
   },
   {
     icon: Zap,

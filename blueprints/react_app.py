@@ -405,6 +405,12 @@ def react_ivsmile():
     return serve_react_app()
 
 
+# News - Upstox market news for holdings, positions or chosen symbols
+@react_bp.route("/news", strict_slashes=False)
+def react_news():
+    return serve_react_app()
+
+
 # OI Profile - Open Interest Profile with futures candles
 @react_bp.route("/oiprofile")
 def react_oiprofile():

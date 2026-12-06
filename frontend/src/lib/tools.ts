@@ -11,6 +11,11 @@ export interface Tool {
   description: string
   href: string
   color: string
+  /**
+   * The brokers whose login the tool needs, when it reads a feed only some
+   * brokers publish. Absent means every broker.
+   */
+  brokers?: string[]
 }
 
 export const tools: Tool[] = [
@@ -146,4 +151,25 @@ export const tools: Tool[] = [
     href: '/arbitrage',
     color: 'bg-green-600',
   },
+  {
+    title: 'News',
+    description:
+      'Market news from Upstox for your holdings, your open positions or the NSE and BSE symbols you choose',
+    href: '/news',
+    color: 'bg-slate-500',
+    brokers: ['upstox'],
+  },
 ]
+
+/** The tools that work with every broker, which is what the home page counts. */
+export const toolsForEveryBroker: Tool[] = tools.filter((tool) => !tool.brokers)
+
+/**
+ * The tools to offer for the logged-in broker. Before the broker is known a
+ * broker-specific tool is left out, so it never flashes up and disappears.
+ */
+export function toolsForBroker(brokerName: string | null | undefined): Tool[] {
+  return tools.filter(
+    (tool) => !tool.brokers || (brokerName != null && tool.brokers.includes(brokerName))
+  )
+}

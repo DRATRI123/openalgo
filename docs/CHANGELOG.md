@@ -8,6 +8,19 @@ fix, live in [docs/releases](releases/).
 
 ## [Unreleased]
 
+### Tools: News from Upstox
+
+- **A News tool on the Tools page** shows Upstox's market news for your
+  holdings, your open positions or up to 10 NSE and BSE symbols you choose,
+  ten articles a page.
+- **Upstox only.** No other supported broker publishes news, so the card is
+  shown only while you are logged in with Upstox, and the page and its
+  endpoint refuse other brokers with a sentence saying so.
+- **Not yet checked against a live Upstox account.** The request follows
+  Upstox's own SDKs (`GET /v2/news`); Upstox's page-size limit and the exact
+  format of its published time are not documented there, so the page asks
+  for ten articles and accepts an epoch or a text time.
+
 ### Agent: find anything you asked or were told in past chats
 
 - **A search box above the bots** finds a question or an answer in any of your

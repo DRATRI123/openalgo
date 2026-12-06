@@ -1,9 +1,19 @@
 import { ArrowRight } from 'lucide-react'
+import { useEffect } from 'react'
 import { Link } from 'react-router'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
-import { tools } from '@/lib/tools'
+import { toolsForBroker } from '@/lib/tools'
+import { useBrokerStore } from '@/stores/brokerStore'
 
 export default function Tools() {
+  const { capabilities, isLoaded, fetchCapabilities } = useBrokerStore()
+
+  useEffect(() => {
+    if (!isLoaded) fetchCapabilities()
+  }, [isLoaded, fetchCapabilities])
+
+  const tools = toolsForBroker(capabilities?.broker_name)
+
   return (
     <div className="py-6 space-y-6">
       {/* Header */}

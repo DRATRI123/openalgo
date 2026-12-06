@@ -197,6 +197,16 @@ Scan NFO and MCX futures calendar spreads using near/far expiry pairs.
 - Open the two-leg order dialog, choose the spread direction, lots, NRML/MIS and order prices, and review both legs before submitting.
 - Orders use the basket service, which processes BUY legs first. The legs are independent: acceptance of one does not guarantee the other fills, and the displayed spread is not a guaranteed profit after costs.
 
+### News (`/news`), Upstox only
+
+Market news from Upstox's news feed. Upstox is the one supported broker that publishes news, so the card appears on the Tools page only while you are logged in with Upstox, and the page asks you to log in with Upstox otherwise. It is not counted among the 20 tools above.
+
+- **My Holdings** shows news about the stocks you hold, and **My Positions** about your open positions. Upstox chooses the stocks from your account.
+- **Symbols** shows news for up to 10 NSE or BSE symbols you add. A symbol must be in the downloaded master contract.
+- Each article shows its heading, summary, picture and published time in IST. The heading opens the full article on the publisher's site in a new tab.
+- Pages of 10 articles move with **Previous** and **Next**. **Refresh** asks Upstox again.
+- When the Upstox session ends, at about 3:00 AM IST each day, the page says so. Log in to Upstox again to see the news.
+
 ## Tips
 
 - Live analytics need the broker data each tool requests. Keep its WebSocket connected when the page streams prices; OI Range and history-based tools also use request/refresh workflows.
