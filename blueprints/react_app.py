@@ -417,6 +417,11 @@ def react_intraday_average():
     return serve_react_app()
 
 
+@react_bp.route("/quant-research", strict_slashes=False)
+def react_quant_research():
+    return serve_react_app()
+
+
 # OI Profile - Open Interest Profile with futures candles
 @react_bp.route("/oiprofile")
 def react_oiprofile():

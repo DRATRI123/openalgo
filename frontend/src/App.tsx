@@ -87,6 +87,7 @@ const StrikeProfile = lazy(() => import('@/pages/StrikeProfile'))
 const IVSmile = lazy(() => import('@/pages/IVSmile'))
 const News = lazy(() => import('@/pages/News'))
 const IntradayAverage = lazy(() => import('@/pages/IntradayAverage'))
+const QuantResearch = lazy(() => import('@/pages/QuantResearch'))
 const OIProfile = lazy(() => import('@/pages/OIProfile'))
 const Arbitrage = lazy(() => import('@/pages/Arbitrage'))
 const StrategyBuilder = lazy(() => import('@/pages/StrategyBuilder'))
@@ -256,6 +257,7 @@ function App() {
                 <Route path="/ivsmile" element={<IVSmile />} />
                 <Route path="/news" element={<News />} />
                 <Route path="/intraday-average" element={<IntradayAverage />} />
+                <Route path="/quant-research" element={<QuantResearch />} />
                 <Route path="/oiprofile" element={<OIProfile />} />
                 <Route path="/arbitrage" element={<Arbitrage />} />
                 <Route path="/strategybuilder" element={<StrategyBuilder />} />

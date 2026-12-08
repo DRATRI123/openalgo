@@ -2,7 +2,7 @@
 
 ## Introduction
 
-OpenAlgo ships with **21 built-in tools** for options, portfolio and investment analysis. They live under the `/tools` page and use the active broker's REST and WebSocket market data where each tool requires it.
+OpenAlgo ships with **22 built-in tools** for options, portfolio and investment analysis. They live under the `/tools` page and use the active broker's REST and WebSocket market data where each tool requires it.
 
 Availability depends on the plugin's supported exchanges, broker response fields, account market-data entitlement, and the symbols or expiries requested. A plugin being installed does not guarantee that every analytical page has the data it needs.
 
@@ -235,9 +235,38 @@ How NIFTY (or any NSE or BSE index, stock or contract you hold history for) has 
 
 Example: five sessions moved +10, +4, -2, +30 and +8 points by 10:00. The average is +10, the median +8: the +30 day pulls the average up, which is why both are shown.
 
+### 22. Quant Research (`/quant-research`)
+
+Statistics on any symbol Historify holds, alone or together. Everything is calculated from your stored history, so it needs no broker connection; add a symbol by downloading or importing its daily (D) candles in Historify. Intraday timeframes use Historify's 1-minute candles.
+
+- **Data inventory**: every dataset Historify holds (symbol, exchange, asset class, interval, first and last candle, count), with a quality check per dataset: impossible prices, sessions stamped twice, sessions missing from the exchange's holiday calendar, sessions on closed days and, for 1-minute data, candles outside the session and thin sessions. To check everything at once, run `uv run python scripts/historify_inventory.py --quality` (add `--json inventory.json` for a file).
+- **Single symbol**: return, CAGR, volatility, Sharpe and Sortino (with the risk-free rate you enter), deepest drawdown with its dates, distance from the highest and lowest, the daily return distribution (skew, kurtosis, percentiles, historical VaR and CVaR), rolling and range-based volatility (Parkinson, Garman-Klass, Rogers-Satchell), ATR, a year by month return grid, weekday and month seasonality, and opening gaps above a threshold with how often they filled or kept going.
+- **Compare**: 2 to 20 symbols on one chart rebased to 100, in percent, as a z-score or per unit of volatility (never raw prices), each one's drawdown, and a table against a benchmark (beta, correlation, relative return and relative strength).
+- **Correlation matrix**: up to 50 symbols (10 on intraday timeframes), Pearson, Spearman or Kendall, on daily, weekly, monthly or intraday returns. Every cell has its number of paired returns, a 95% interval and a p-value adjusted for the number of pairs tested. Click a cell, then open the pair.
+- **Pair analysis**: rolling correlation with its range and the time spent in each band, breakdown episodes (when it fell a chosen amount below its full-period value, how long, how low, and whether it recovered), the regression of A on B (beta, alpha, R-squared, residual volatility) with rolling beta, and lead-lag correlation for lags either way, with a 95% noise band.
+- Every tab exports CSV (the period, settings and method first, then the table) and a full report as JSON.
+
+How the Quant Research numbers are calculated:
+
+| Figure | Calculation |
+| --- | --- |
+| Return | close(t) / close(t-1) - 1, or ln of the same for log returns; weekly and monthly from the last close of each week or month |
+| CAGR | (last close / first close) ^ (1 / years) - 1 |
+| Volatility | standard deviation of daily returns x square root of 252 |
+| Sharpe, Sortino | (mean daily return x 252 - risk-free rate) / volatility, or / downside deviation of returns below the daily risk-free rate |
+| Drawdown | close / highest close so far - 1 |
+| VaR, CVaR 95% | the 5th percentile daily return; the average of the returns at or below it |
+| Gap | (open - previous close) / previous close x 100; filled when the session's low (gap up) or high (gap down) reaches the previous close |
+| Correlation interval | tanh(atanh(r) +/- 1.96 x se), se = 1 / sqrt(n - 3) for Pearson |
+| Adjusted p-value | Benjamini-Hochberg across every pair in the matrix |
+| Beta, alpha | ordinary least squares: return(A) = alpha + beta x return(B) |
+| Lead-lag | correlation of B's return at t with A's at t + lag; noise band +/- 1.96 / sqrt(n) |
+
+Two instruments are paired only on sessions both have, and returns run between those shared sessions, so a holiday on one exchange is never a zero return. Intraday returns and lags never cross from one session into the next. Prices are as stored: broker equity history is usually not adjusted for splits and bonuses, and a split shows as one very large daily move. These figures describe the past and are not forecasts.
+
 ### News (`/news`), Upstox only
 
-Market news from Upstox's news feed. Upstox is the one supported broker that publishes news, so the card appears on the Tools page only while you are logged in with Upstox, and the page asks you to log in with Upstox otherwise. It is not counted among the 21 tools above.
+Market news from Upstox's news feed. Upstox is the one supported broker that publishes news, so the card appears on the Tools page only while you are logged in with Upstox, and the page asks you to log in with Upstox otherwise. It is not counted among the 22 tools above.
 
 - **My Holdings** shows news about the stocks you hold, and **My Positions** about your open positions. Upstox chooses the stocks from your account.
 - **Symbols** shows news for up to 10 NSE or BSE symbols. Type part of a name in the search box and pick the OpenAlgo symbol from the list, for example BSE for BSE Limited; OpenAlgo maps it to Upstox for you. Typed text that is not in the list is never added. A symbol later missing from the master contract is left out and named above the news.

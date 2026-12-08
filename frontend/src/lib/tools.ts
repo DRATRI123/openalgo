@@ -159,6 +159,13 @@ export const tools: Tool[] = [
     color: 'bg-blue-600',
   },
   {
+    title: 'Quant Research',
+    description:
+      'Statistics on any symbol Historify holds: returns, risk, seasonality, gaps, multi-symbol comparison, correlation matrix, rolling correlation, beta and lead-lag',
+    href: '/quant-research',
+    color: 'bg-indigo-600',
+  },
+  {
     title: 'News',
     description:
       'Market news from Upstox for your holdings, your open positions or the NSE and BSE symbols you choose',

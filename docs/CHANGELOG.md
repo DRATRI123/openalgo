@@ -8,6 +8,30 @@ fix, live in [docs/releases](releases/).
 
 ## [Unreleased]
 
+### Tools: Quant Research
+
+- **A new tool, Quant Research** (`/quant-research`), runs statistics on any
+  symbol Historify holds, alone or together, with no broker connection. Add
+  a symbol by downloading or importing its daily candles in Historify.
+- **Data inventory** lists every dataset with its coverage and checks one
+  dataset's quality on request: impossible prices, duplicate sessions,
+  sessions missing from the holiday calendar, and off-session or thin
+  sessions in 1-minute data. `scripts/historify_inventory.py --quality`
+  checks them all from the command line and only reads.
+- **Single symbol**: returns, CAGR, volatility, Sharpe and Sortino with the
+  risk-free rate you enter, drawdowns, the return distribution with
+  historical VaR and CVaR, range-based volatility, a year by month grid,
+  weekday and month seasonality, and opening gaps.
+- **Compare, Correlation matrix and Pair analysis**: up to 20 symbols on
+  one chart against a benchmark; a Pearson, Spearman or Kendall matrix of up
+  to 50 symbols with every cell's sample size, 95% interval and p-value
+  adjusted for the number of pairs; rolling correlation, breakdown episodes,
+  beta and lead-lag for any two.
+- **What it does not do yet**: no split or bonus adjustment (prices are as
+  stored), no continuous futures across expiries, no cointegration,
+  probability builder, regimes, portfolio or backtesting modules. Intraday
+  timeframes cover at most two years and ten symbols.
+
 ### Tools: Intraday Average
 
 - **A new tool, Intraday Average** (`/intraday-average`), shows how NIFTY or

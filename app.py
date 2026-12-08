@@ -78,6 +78,7 @@ from blueprints.ivchart import ivchart_bp  # Import the IV chart blueprint
 from blueprints.ivsmile import ivsmile_bp  # Import the IV Smile blueprint
 from blueprints.news import news_bp  # Upstox news for the News tool
 from blueprints.intraday_average import intraday_average_bp  # Intraday Average tool
+from blueprints.quant_research import quant_research_bp  # Quant Research tool
 from blueprints.latency import latency_bp  # Import the latency blueprint
 from blueprints.leverage import leverage_bp  # Import the leverage blueprint
 from blueprints.log import log_bp
@@ -368,6 +369,7 @@ def create_app():
     app.register_blueprint(ivsmile_bp)  # Register IV Smile blueprint
     app.register_blueprint(news_bp)  # Register the News tool blueprint
     app.register_blueprint(intraday_average_bp)  # Register the Intraday Average tool blueprint
+    app.register_blueprint(quant_research_bp)  # Register the Quant Research tool blueprint
     app.register_blueprint(oiprofile_bp)  # Register OI Profile blueprint
     app.register_blueprint(arbitrage_bp)  # Register Arbitrage blueprint
     app.register_blueprint(flow_bp)  # Register Flow blueprint
