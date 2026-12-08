@@ -25,7 +25,10 @@ const harness = vi.hoisted(() => ({
   pair: vi.fn(),
 }))
 
-vi.mock('@/api/quant-research', () => ({ quantResearchApi: harness }))
+vi.mock('@/api/quant-research', async (original) => ({
+  ...(await original<typeof import('@/api/quant-research')>()),
+  quantResearchApi: harness,
+}))
 vi.mock('@/lib/Plot2D', () => ({ default: () => <div data-testid="plot" /> }))
 
 const CHOICES: Inventory['choices'] = {

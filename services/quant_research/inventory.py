@@ -66,6 +66,20 @@ def _iso(seconds: Any) -> str | None:
     return datetime.fromtimestamp(int(seconds), IST).isoformat()
 
 
+def _value(raw: Any) -> Any:
+    """A metadata field, or None where the symbol has no metadata row.
+
+    The catalog joins metadata with a LEFT JOIN, so a symbol whose master
+    contract was never loaded comes back as NaN, which is truthy and is not
+    valid JSON.
+    """
+    if raw is None or (not isinstance(raw, str | bytes) and pd.isna(raw)):
+        return None
+    if raw == "":
+        return None
+    return raw.item() if hasattr(raw, "item") else raw
+
+
 def catalog() -> list[dict[str, Any]]:
     """Every dataset Historify holds, with its instrument details."""
     rows = []
@@ -76,12 +90,12 @@ def catalog() -> list[dict[str, Any]]:
                 "symbol": entry.get("symbol"),
                 "exchange": exchange,
                 "interval": entry.get("interval"),
-                "name": entry.get("name") or None,
-                "instrument_type": entry.get("instrumenttype") or None,
+                "name": _value(entry.get("name")),
+                "instrument_type": _value(entry.get("instrumenttype")),
                 "asset_class": ASSET_CLASS.get(exchange, "Other"),
-                "expiry": entry.get("expiry") or None,
-                "lot_size": entry.get("lotsize"),
-                "tick_size": entry.get("tick_size"),
+                "expiry": _value(entry.get("expiry")),
+                "lot_size": _value(entry.get("lotsize")),
+                "tick_size": _value(entry.get("tick_size")),
                 "first": _iso(entry.get("first_timestamp")),
                 "last": _iso(entry.get("last_timestamp")),
                 "records": int(entry.get("record_count") or 0),

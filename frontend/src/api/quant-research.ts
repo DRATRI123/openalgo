@@ -350,17 +350,35 @@ interface Envelope<T> {
   data?: T
 }
 
+/**
+ * The server answered, but not with data this page can read: a server started
+ * before Quant Research was added answers its address with the app's own page.
+ */
+export class UnreadableReply extends Error {
+  constructor() {
+    super(
+      'OpenAlgo has not loaded Quant Research yet. Stop OpenAlgo, start it again, and refresh this page.'
+    )
+    this.name = 'UnreadableReply'
+  }
+}
+
+function unwrap<T>(reply: unknown, what: string): T {
+  if (typeof reply !== 'object' || reply === null) throw new UnreadableReply()
+  const envelope = reply as Envelope<T>
+  if (!envelope.data) throw new Error(envelope.message || `No ${what}`)
+  return envelope.data
+}
+
 async function post<T>(path: string, body: unknown, what: string): Promise<T> {
-  const response = await webClient.post<Envelope<T>>(path, body)
-  if (!response.data.data) throw new Error(response.data.message || `No ${what}`)
-  return response.data.data
+  const response = await webClient.post<unknown>(path, body)
+  return unwrap<T>(response.data, what)
 }
 
 export const quantResearchApi = {
   inventory: async (): Promise<Inventory> => {
-    const response = await webClient.get<Envelope<Inventory>>('/quant-research/api/inventory')
-    if (!response.data.data) throw new Error(response.data.message || 'No inventory')
-    return response.data.data
+    const response = await webClient.get<unknown>('/quant-research/api/inventory')
+    return unwrap<Inventory>(response.data, 'inventory')
   },
   quality: (body: InstrumentRef & { interval: string }) =>
     post<QualityReport>('/quant-research/api/quality', body, 'quality report'),

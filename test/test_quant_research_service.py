@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 from datetime import date, datetime, time, timedelta
 from zoneinfo import ZoneInfo
 
@@ -74,6 +75,18 @@ def test_inventory_lists_what_historify_holds(history):
     assert summary["instruments"] == 3
     assert summary["intervals"] == ["D"]
     assert summary["asset_classes"] == ["Equity", "Index"]
+
+
+def test_inventory_is_valid_json_when_symbols_have_no_metadata(history):
+    # Symbols downloaded before their master contract was loaded have no
+    # metadata row, and the catalog join reads their tick size as NaN.
+    ok, response, _ = service.get_inventory()
+    assert ok
+    json.dumps(response, allow_nan=False)
+    nifty = next(r for r in response["data"]["datasets"] if r["symbol"] == "NIFTY")
+    assert nifty["tick_size"] is None
+    assert nifty["lot_size"] is None
+    assert nifty["name"] is None
 
 
 def test_quality_report_counts_missing_sessions(history):

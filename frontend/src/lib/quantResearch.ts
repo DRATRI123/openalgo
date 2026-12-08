@@ -1,5 +1,6 @@
 import type * as PlotlyTypes from 'plotly.js'
 import type { InstrumentRef, Meta, Num } from '@/api/quant-research'
+import { UnreadableReply } from '@/api/quant-research'
 
 export type Cell = string | number | null | undefined
 
@@ -168,6 +169,7 @@ export function downloadJson(payload: unknown, filename: string): void {
 }
 
 export function errorSentence(error: unknown, fallback: string): string {
+  if (error instanceof UnreadableReply) return error.message
   const data = (error as { response?: { data?: unknown } })?.response?.data
   const message = (data as { message?: unknown } | undefined)?.message
   return typeof message === 'string' && message.trim() ? message.trim() : fallback

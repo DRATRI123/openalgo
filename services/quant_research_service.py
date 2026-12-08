@@ -306,7 +306,7 @@ def get_inventory() -> ServiceResult:
         "timeframes": [{"value": k, "label": TIMEFRAME_LABELS[k]} for k in TIMEFRAMES],
         "methods": list(relations.METHODS),
     }
-    return True, {"status": "success", "data": {**data, "choices": choices}}, 200
+    return True, {"status": "success", "data": _clean({**data, "choices": choices})}, 200
 
 
 def get_quality(raw: dict[str, Any]) -> ServiceResult:
