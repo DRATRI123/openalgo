@@ -2,7 +2,7 @@
 
 ## Introduction
 
-OpenAlgo ships with **20 built-in tools** for options, portfolio and investment analysis. They live under the `/tools` page and use the active broker's REST and WebSocket market data where each tool requires it.
+OpenAlgo ships with **21 built-in tools** for options, portfolio and investment analysis. They live under the `/tools` page and use the active broker's REST and WebSocket market data where each tool requires it.
 
 Availability depends on the plugin's supported exchanges, broker response fields, account market-data entitlement, and the symbols or expiries requested. A plugin being installed does not guarantee that every analytical page has the data it needs.
 
@@ -197,9 +197,26 @@ Scan NFO and MCX futures calendar spreads using near/far expiry pairs.
 - Open the two-leg order dialog, choose the spread direction, lots, NRML/MIS and order prices, and review both legs before submitting.
 - Orders use the basket service, which processes BUY legs first. The legs are independent: acceptance of one does not guarantee the other fills, and the displayed spread is not a guaranteed profit after costs.
 
+### 21. Intraday Average (`/intraday-average`)
+
+How NIFTY (or any NSE or BSE index, stock or contract you hold history for) has moved, minute by minute from its 09:15 open, over the sessions you choose, set against today or any past session.
+
+- **Data.** The averages use the real 1-minute candles that Historify holds; nothing is sample data. Download NIFTY on NSE_INDEX at the 1 minute interval in Historify, or import a CSV or Parquet file of 1-minute candles there. Most brokers serve only a few years of 1-minute history, so for 5 or 10 years import a file. With no 1-minute history the page sends you to Historify.
+- **Movement is measured from each session's own 09:15 open**, in points (close minus open) and in percent. Raw prices from different years are not averaged for the comparison, because the index level moves over the years; average open, high, low and close per minute are offered as reference columns in the table.
+- **Each minute shows** the average, median, lowest, highest, standard deviation, 25th, 75th and 90th percentile, how many sessions had a candle there, and how many and what share were up or down.
+- **Periods**: 1, 2, 3, 5 or 10 years, the last 30, 60, 90 or 180 sessions, all sessions, or a custom range. Add up to four periods to draw their averages together. **Filters** leave out the current year or month, or keep only the years, months or weekdays you tick.
+- **The compared session** is today by default, read from your broker's 1-minute history and refreshed every minute while the market is open. Pick a past date to compare with a session Historify holds. Only sessions before the compared date feed the averages, so a session never feeds its own average.
+- **Dashboard cards** show the compared session's move from the open, the average and median at the same minute, the difference, where it ranks among past sessions at that minute (its percentile), its volatility against the historical average, and day statistics: average high and low times, day range, opening gap, realised volatility and closing move.
+- **The chart** draws the average, the median, the 25th to 75th percentile band, the lowest and highest, and the compared session as a line or as candles, in points, percent or price. Price places the historical movement on the compared session's own open. Drag or scroll to zoom, double-click to reset, and save a PNG with the camera button.
+- **Session windows** give the average move over the opening candle, the first 5, 15, 30 and 60 minutes, each hour, and 15:00 to 15:30, with the compared session's own move once it has reached the window's end.
+- **Most similar sessions** lists the ten past sessions whose path to the current minute most resembles the compared one, with a similarity score, correlation and how each one closed. Tick one to lay it over the chart, or add any past date under the chart.
+- **The minute table** shows every 1 to 60 minutes inside a time range, sorts by any column, lets you choose the columns, and exports what you see as CSV or Excel.
+- **Data quality.** All times are IST and the session is 09:15 to 15:30 (375 one-minute candles). A missing candle is skipped, never counted as zero. A session with less than 90% of its candles (adjustable), with no 09:15 candle, or on an exchange holiday in the market calendar is left out; candles outside the session, duplicates (the last one kept) and candles with impossible prices are dropped. The footer counts each.
+- These figures describe how the market moved in the past. They are not a forecast.
+
 ### News (`/news`), Upstox only
 
-Market news from Upstox's news feed. Upstox is the one supported broker that publishes news, so the card appears on the Tools page only while you are logged in with Upstox, and the page asks you to log in with Upstox otherwise. It is not counted among the 20 tools above.
+Market news from Upstox's news feed. Upstox is the one supported broker that publishes news, so the card appears on the Tools page only while you are logged in with Upstox, and the page asks you to log in with Upstox otherwise. It is not counted among the 21 tools above.
 
 - **My Holdings** shows news about the stocks you hold, and **My Positions** about your open positions. Upstox chooses the stocks from your account.
 - **Symbols** shows news for up to 10 NSE or BSE symbols. Type part of a name in the search box and pick the OpenAlgo symbol from the list, for example BSE for BSE Limited; OpenAlgo maps it to Upstox for you. Typed text that is not in the list is never added. A symbol later missing from the master contract is left out and named above the news.

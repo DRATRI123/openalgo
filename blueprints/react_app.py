@@ -411,6 +411,12 @@ def react_news():
     return serve_react_app()
 
 
+# Intraday Average - minute-by-minute history of an index against today
+@react_bp.route("/intraday-average", strict_slashes=False)
+def react_intraday_average():
+    return serve_react_app()
+
+
 # OI Profile - Open Interest Profile with futures candles
 @react_bp.route("/oiprofile")
 def react_oiprofile():

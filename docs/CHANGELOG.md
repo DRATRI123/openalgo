@@ -8,6 +8,32 @@ fix, live in [docs/releases](releases/).
 
 ## [Unreleased]
 
+### Tools: Intraday Average
+
+- **A new tool, Intraday Average** (`/intraday-average`), shows how NIFTY or
+  any NSE or BSE instrument has moved minute by minute from its 09:15 open
+  over the periods you choose (1 to 10 years, the last 30 to 180 sessions,
+  all, or a custom range, up to four at once), filtered by year, month and
+  weekday, against today or any past session.
+- **Built from Historify's 1-minute candles**, which you download or import
+  there first. Most brokers keep only a few years of 1-minute history, so a
+  10-year average needs an imported file. Today's candles come from your
+  broker's history API and refresh every minute while the market is open.
+- **Per minute**: average, median, lowest, highest, standard deviation,
+  25th, 75th and 90th percentile, session count and the share of sessions up
+  and down, in points and in percent from each session's own open. Session
+  windows (first 5 to 60 minutes, each hour, the last half hour), day
+  statistics (high and low times, range, gap, volatility, closing move) and
+  the ten most similar past sessions.
+- **Data checks**: missing candles are skipped, never counted as zero;
+  sessions on exchange holidays, without a 09:15 candle or with fewer than
+  90% of their candles are left out, and the page counts what was dropped.
+  The compared session never feeds its own average.
+- **Exports** the minute table as CSV or Excel, and the chart as PNG.
+- **Not modelled**: holidays before the years the market calendar holds are
+  caught only by the coverage check, and Muhurat sessions are left out as
+  partial sessions.
+
 ### Tools: News from Upstox
 
 - **A News tool on the Tools page** shows Upstox's market news for your

@@ -152,6 +152,13 @@ export const tools: Tool[] = [
     color: 'bg-green-600',
   },
   {
+    title: 'Intraday Average',
+    description:
+      'How NIFTY has moved minute by minute from its 09:15 open over the periods you choose, against today or any past session, with similar sessions',
+    href: '/intraday-average',
+    color: 'bg-blue-600',
+  },
+  {
     title: 'News',
     description:
       'Market news from Upstox for your holdings, your open positions or the NSE and BSE symbols you choose',
