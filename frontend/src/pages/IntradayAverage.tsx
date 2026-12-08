@@ -14,6 +14,7 @@ import {
   ComparisonChart,
   type Overlay,
 } from '@/components/intraday-average/ComparisonChart'
+import { Methodology } from '@/components/intraday-average/Methodology'
 import { MinuteTable } from '@/components/intraday-average/MinuteTable'
 import { SimilarTable, SummaryCards, WindowTable } from '@/components/intraday-average/StatsPanels'
 import { Button } from '@/components/ui/button'
@@ -27,7 +28,13 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select'
-import { type ChartUnit, errorSentence, PERIOD_COLORS, sessionOpenNow } from '@/lib/intradayAverage'
+import {
+  type ChartUnit,
+  errorSentence,
+  PERIOD_COLORS,
+  readingSentences,
+  sessionOpenNow,
+} from '@/lib/intradayAverage'
 import { useThemeStore } from '@/stores/themeStore'
 
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
@@ -427,6 +434,14 @@ function Analysis({ options }: { options: IntradayOptions }) {
               has no sessions after the filters. Widen the period or clear a filter.
             </p>
           )}
+          <Card>
+            <CardContent className="space-y-1 pt-6 text-sm">
+              <h2 className="text-base font-semibold">Reading the numbers</h2>
+              {readingSentences(data).map((sentence) => (
+                <p key={sentence}>{sentence}</p>
+              ))}
+            </CardContent>
+          </Card>
           <SummaryCards data={data} />
 
           <Card>
@@ -570,6 +585,7 @@ export default function IntradayAverage() {
           choose, against today or any past session.
         </p>
       </div>
+      <Methodology />
       {options.isLoading && <p className="text-sm text-muted-foreground">Loading instruments</p>}
       {options.isError && (
         <p className="text-sm text-red-600">

@@ -30,6 +30,10 @@ fix, live in [docs/releases](releases/).
   90% of their candles are left out, and the page counts what was dropped.
   The compared session never feeds its own average.
 - **Exports** the minute table as CSV or Excel, and the chart as PNG.
+- **Explains itself**: a plain-words reading of the current numbers above
+  the cards, and a methodology section under the title (how to read each
+  part, every formula with a worked example, which sessions and candles are
+  used, and the limits).
 - **Not modelled**: holidays before the years the market calendar holds are
   caught only by the coverage check, and Muhurat sessions are left out as
   partial sessions.

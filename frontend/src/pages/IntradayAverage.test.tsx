@@ -165,6 +165,26 @@ describe('Intraday Average page', () => {
     ])
   })
 
+  it('explains how to read the page and how each number is calculated', async () => {
+    renderWithQuery(<IntradayAverage />)
+    expect(await screen.findByText(/as high as or higher than in 91%/)).toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: 'How each number is calculated' }))
+    expect(
+      await screen.findByText(/sum of moves \/ number of sessions/)
+    ).toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: 'How to read this page' }))
+    expect(await screen.findByText(/middle half of past sessions/)).toBeInTheDocument()
+  })
+
+  it('shows the method even before any history is downloaded', async () => {
+    harness.getOptions.mockResolvedValue({ ...OPTIONS, symbols: [] })
+    renderWithQuery(<IntradayAverage />)
+    expect(await screen.findByText('No 1-minute history yet')).toBeInTheDocument()
+    expect(
+      screen.getByRole('button', { name: 'Which sessions and candles are used' })
+    ).toBeInTheDocument()
+  })
+
   it('is listed among the tools for every broker', () => {
     expect(toolsForEveryBroker.some((t) => t.href === '/intraday-average')).toBe(true)
   })

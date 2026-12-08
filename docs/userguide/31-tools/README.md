@@ -212,7 +212,28 @@ How NIFTY (or any NSE or BSE index, stock or contract you hold history for) has 
 - **Most similar sessions** lists the ten past sessions whose path to the current minute most resembles the compared one, with a similarity score, correlation and how each one closed. Tick one to lay it over the chart, or add any past date under the chart.
 - **The minute table** shows every 1 to 60 minutes inside a time range, sorts by any column, lets you choose the columns, and exports what you see as CSV or Excel.
 - **Data quality.** All times are IST and the session is 09:15 to 15:30 (375 one-minute candles). A missing candle is skipped, never counted as zero. A session with less than 90% of its candles (adjustable), with no 09:15 candle, or on an exchange holiday in the market calendar is left out; candles outside the session, duplicates (the last one kept) and candles with impossible prices are dropped. The footer counts each.
+- **Reading the numbers** above the cards says, in plain sentences, where the compared session stands, how that compares with the average and median at the same minute, its percentile and how busy the market is against usual. **How to read this page**, **How each number is calculated**, **Which sessions and candles are used** and **Limits** open under the page title, with worked examples.
 - These figures describe how the market moved in the past. They are not a forecast.
+
+#### How the Intraday Average numbers are calculated
+
+| Figure | Calculation |
+| --- | --- |
+| Move in points at minute t | close(t) - open(09:15) of the same session |
+| Move in percent | (close(t) / open(09:15) - 1) x 100 |
+| Average, median, P25, P75, P90, lowest, highest | across the chosen sessions that have a candle at that minute |
+| Standard deviation | sample standard deviation (n - 1), blank with fewer than two sessions |
+| Up %, down % | sessions above, below zero / sessions with a candle x 100 |
+| Difference | compared session move(t) - average move(t) |
+| Percentile | past sessions whose move(t) is at or below the compared move / past sessions x 100 |
+| Volatility | standard deviation of 1-minute percent returns to the current minute x square root of 374 |
+| Volatility ratio | compared session volatility / average of past sessions to the same minute |
+| Window move | close of the window's last candle - open of its first candle |
+| Day range, gap, closing move | highest high - lowest low; open(09:15) - previous close (previous session at most five days earlier); last close - open(09:15) |
+| Similarity | 100 x (1 - d / (d + m)): d is the root-mean-square gap between the two percent paths to now, m the compared session's mean absolute percent move (at least 0.05%) |
+| Price mode | compared session open(09:15) + average points(t) |
+
+Example: five sessions moved +10, +4, -2, +30 and +8 points by 10:00. The average is +10, the median +8: the +30 day pulls the average up, which is why both are shown.
 
 ### News (`/news`), Upstox only
 

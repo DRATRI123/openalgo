@@ -6,7 +6,7 @@
  * fills a missing minute; a missing value stays null and shows as a dash.
  */
 
-import type { PeriodResult, Series, SessionPath } from '@/api/intraday-average'
+import type { AnalysisData, PeriodResult, Series, SessionPath } from '@/api/intraday-average'
 
 export type ChartUnit = 'points' | 'percent' | 'price'
 
@@ -363,4 +363,50 @@ export function errorSentence(error: unknown, fallback: string): string {
   const data = (error as { response?: { data?: unknown } })?.response?.data
   const message = (data as { message?: unknown } | undefined)?.message
   return typeof message === 'string' && message.trim() ? message.trim() : fallback
+}
+
+function signedText(value: number, digits: number, suffix = ''): string {
+  const sign = value > 0 ? '+' : value < 0 ? '-' : ''
+  return `${sign}${formatValue(Math.abs(value), digits)}${suffix}`
+}
+
+/**
+ * The first period's figures at the compared session's latest minute, said in
+ * words, so the cards can be read without knowing the method first.
+ */
+export function readingSentences(data: AnalysisData): string[] {
+  const period = data.periods[0]
+  const c = period?.comparison
+  if (!period || period.sessions === 0) {
+    return ['No past session matches the period and filters, so there is nothing to compare with.']
+  }
+  if (!c || c.points === null || c.average_points === null) {
+    return [
+      `There is no compared session yet, so only the averages of ${period.sessions} past sessions are shown.`,
+    ]
+  }
+  const who = data.compared?.live
+    ? `Today ${data.symbol}`
+    : `On ${data.compare_date} ${data.symbol}`
+  const sentences = [
+    `${who} is ${signedText(c.points, 2, ' points')} (${signedText(c.percent ?? 0, 2, '%')}) from its 09:15 open at ${c.minute}.`,
+    `Across ${c.sessions_at_minute} past sessions in ${period.label}, the average move by ${c.minute} was ${signedText(c.average_points, 2, ' points')} and the median ${signedText(c.median_points ?? 0, 2, ' points')}, so this session is ${signedText(c.difference_points ?? 0, 2, ' points')} away from the average.`,
+  ]
+  if (c.percentile_points !== null) {
+    sentences.push(
+      `Its move is as high as or higher than in ${formatValue(c.percentile_points, 0)}% of those sessions at this minute (the ${ordinal(c.percentile_points)} percentile).`
+    )
+  }
+  if (c.volatility_ratio !== null) {
+    const pace =
+      c.volatility_ratio >= 1.2
+        ? 'busier than'
+        : c.volatility_ratio <= 0.8
+          ? 'quieter than'
+          : 'close to'
+    sentences.push(
+      `Minute-to-minute movement so far is ${formatValue(c.volatility_ratio, 2)} times the usual, ${pace} a typical session by this time.`
+    )
+  }
+  return sentences
 }

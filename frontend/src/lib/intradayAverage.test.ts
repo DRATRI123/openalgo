@@ -1,11 +1,12 @@
 import { describe, expect, it } from 'vitest'
-import type { PeriodResult, SessionPath } from '@/api/intraday-average'
+import type { AnalysisData, PeriodResult, SessionPath } from '@/api/intraday-average'
 import {
   buildRows,
   candlesInUnit,
   exportCells,
   formatValue,
   inUnit,
+  readingSentences,
   sessionOpenNow,
   sessionWindowMove,
   sortRows,
@@ -147,5 +148,53 @@ describe('live hours', () => {
     expect(sessionOpenNow(new Date('2026-03-06T05:30:00Z'))).toBe(true) // 11:00 IST Friday
     expect(sessionOpenNow(new Date('2026-03-06T03:30:00Z'))).toBe(false) // 09:00 IST
     expect(sessionOpenNow(new Date('2026-03-07T05:30:00Z'))).toBe(false) // Saturday
+  })
+})
+
+describe('reading sentences', () => {
+  const comparison = {
+    minute: '10:59',
+    value: 22052.5,
+    open: 22000,
+    high: 22060,
+    low: 21990,
+    points: 52.5,
+    percent: 0.2386,
+    average_points: 3.2,
+    average_percent: 0.015,
+    median_points: 2,
+    difference_points: 49.3,
+    difference_percent: 0.22,
+    percentile_points: 90.8,
+    percentile_percent: 90,
+    volatility_percent: 0.8,
+    historical_volatility_percent: 0.6,
+    volatility_ratio: 1.33,
+    sessions_at_minute: 240,
+  }
+  const data = (overrides: Partial<PeriodResult>, live = true) =>
+    ({
+      symbol: 'NIFTY',
+      compare_date: '2026-03-06',
+      periods: [{ ...PERIOD, sessions: 240, comparison, ...overrides }],
+      compared: { ...SESSION, live },
+    }) as unknown as AnalysisData
+
+  it('says where the session stands, against what, and how unusual it is', () => {
+    expect(readingSentences(data({}))).toEqual([
+      'Today NIFTY is +52.50 points (+0.24%) from its 09:15 open at 10:59.',
+      'Across 240 past sessions in Last 1 year, the average move by 10:59 was +3.20 points and the median +2.00 points, so this session is +49.30 points away from the average.',
+      'Its move is as high as or higher than in 91% of those sessions at this minute (the 91st percentile).',
+      'Minute-to-minute movement so far is 1.33 times the usual, busier than a typical session by this time.',
+    ])
+  })
+
+  it('names a past session by its date', () => {
+    expect(readingSentences(data({}, false))[0]).toMatch(/^On 2026-03-06 NIFTY is/)
+  })
+
+  it('says so when there is no compared session or no past session', () => {
+    expect(readingSentences(data({ comparison: null }))[0]).toMatch(/no compared session yet/)
+    expect(readingSentences(data({ sessions: 0 }))[0]).toMatch(/No past session matches/)
   })
 })
