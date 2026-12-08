@@ -1,3 +1,4 @@
+import { isAxiosError } from 'axios'
 import type * as PlotlyTypes from 'plotly.js'
 import type { InstrumentRef, Meta, Num } from '@/api/quant-research'
 import { UnreadableReply } from '@/api/quant-research'
@@ -170,6 +171,8 @@ export function downloadJson(payload: unknown, filename: string): void {
 
 export function errorSentence(error: unknown, fallback: string): string {
   if (error instanceof UnreadableReply) return error.message
+  if (isAxiosError(error) && !error.response)
+    return 'OpenAlgo did not answer. Check that it is still running, then refresh this page.'
   const data = (error as { response?: { data?: unknown } })?.response?.data
   const message = (data as { message?: unknown } | undefined)?.message
   return typeof message === 'string' && message.trim() ? message.trim() : fallback

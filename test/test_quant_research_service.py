@@ -89,6 +89,20 @@ def test_inventory_is_valid_json_when_symbols_have_no_metadata(history):
     assert nifty["name"] is None
 
 
+def test_inventory_lists_a_dataset_whose_candle_count_was_never_recorded(history):
+    with historify_db.get_connection() as conn:
+        conn.execute(
+            "INSERT INTO data_catalog (id, symbol, exchange, interval, record_count)"
+            " VALUES (999, 'SBIN', 'NSE', '1m', NULL)"
+        )
+    ok, response, _ = service.get_inventory()
+    assert ok
+    json.dumps(response, allow_nan=False)
+    sbin = next(r for r in response["data"]["datasets"] if r["symbol"] == "SBIN")
+    assert sbin["records"] == 0
+    assert sbin["first"] is None
+
+
 def test_quality_report_counts_missing_sessions(history):
     ok, response, _ = service.get_quality({**NIFTY, "interval": "D"})
     assert ok

@@ -4,6 +4,7 @@
  * rather than to refresh a page that will fail the same way.
  */
 
+import { AxiosError } from 'axios'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { errorSentence } from '@/lib/quantResearch'
 import { quantResearchApi, UnreadableReply } from './quant-research'
@@ -36,6 +37,24 @@ describe('quant research replies', () => {
         gap_threshold: 0.5,
       })
     ).rejects.toBeInstanceOf(UnreadableReply)
+  })
+
+  it('says OpenAlgo did not answer when no reply arrives at all', () => {
+    const failure = new AxiosError('Network Error', 'ERR_NETWORK')
+    expect(errorSentence(failure, 'fallback')).toMatch(/OpenAlgo did not answer/)
+  })
+
+  it('shows the server sentence when it refuses', () => {
+    const failure = new AxiosError('Request failed', 'ERR_BAD_RESPONSE', undefined, undefined, {
+      data: { status: 'error', message: 'Your session has expired. Please log in again.' },
+      status: 401,
+      statusText: '',
+      headers: {},
+      config: {} as never,
+    })
+    expect(errorSentence(failure, 'fallback')).toBe(
+      'Your session has expired. Please log in again.'
+    )
   })
 
   it('returns the data of a normal reply', async () => {
