@@ -2,16 +2,18 @@
  * What this pins.
  *
  * The API module and the chart are stubbed, the page is real. With nothing in
- * Historify the page sends the trader there. With history it lists the
- * datasets, sends the symbol and period the trader picked to each analysis,
- * shows a matrix cell's sample size, opens that pair in the pair tab, and
- * shows the server's own sentence when it refuses.
+ * Historify the page sends the trader there. With history it opens on the
+ * overview of NIFTY with the default filters, asks for each section the trader
+ * opens, lists the datasets, explains every metric, shows a matrix cell's
+ * sample size, opens that pair, and shows the server's own sentence when it
+ * refuses.
  */
 
 import { screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import type { CorrelationResult, Inventory, Profile } from '@/api/quant-research'
+import type { CorrelationResult, Inventory } from '@/api/quant-research'
+import type { OverviewData } from '@/components/quant-research/terminal/types'
 import { toolsForEveryBroker } from '@/lib/tools'
 import { renderWithQuery } from '@/test/queryRender'
 import QuantResearch from './QuantResearch'
@@ -19,7 +21,7 @@ import QuantResearch from './QuantResearch'
 const harness = vi.hoisted(() => ({
   inventory: vi.fn(),
   quality: vi.fn(),
-  profile: vi.fn(),
+  section: vi.fn(),
   compare: vi.fn(),
   correlation: vi.fn(),
   pair: vi.fn(),
@@ -85,77 +87,63 @@ const META = {
   source: 'Historify',
 }
 
-const PROFILE = {
-  coverage: { first: '2025-03-06', last: '2026-03-06', sessions: 248 },
-  levels: {
-    last_close: 22500,
-    last_session: '2026-03-06',
-    highest: 23000,
-    highest_at: '2026-01-02',
-    lowest: 20000,
-    lowest_at: '2025-04-07',
-    from_highest_pct: -2.17,
-    from_lowest_pct: 12.5,
-    high_252: 23000,
-    low_252: 20000,
-    sma_50: 22400,
-    sma_200: 22000,
-  },
-  returns: {
-    n: 247,
-    mean: 0.0004,
-    median: 0.0005,
-    std: 0.009,
-    percentiles: { '5': -0.014, '95': 0.015 },
-  },
-  performance: {
-    period_return: 0.081,
+const LINE = { x: ['2026-03-05', '2026-03-06'], y: [22400, 22500] }
+
+const OVERVIEW = {
+  first: '2021-03-08',
+  last: '2026-03-06',
+  candles: 1240,
+  close: 22500,
+  change: 100,
+  change_pct: 0.45,
+  period_return: 0.081,
+  high: 23000,
+  low: 20000,
+  off_high_pct: -2.17,
+  skew: -0.3,
+  excess_kurtosis: 2.1,
+  up: { count: 660, n: 1239, pct: 53.27, ci_low: 50.5, ci_high: 56.0 },
+  ratios: {
     cagr: 0.081,
-    risk_free: 0,
     volatility: 0.14,
     sharpe: 0.6,
     sortino: 0.9,
     max_drawdown: -0.12,
-    peak_at: '2025-09-01',
-    trough_at: '2025-11-01',
-    recovered_at: null,
-    current_drawdown: -0.02,
+    calmar: 0.7,
+    omega: 1.1,
   },
-  volatility: {
-    window: 20,
-    current: 0.12,
-    average: 0.14,
-    percentile: 30,
-    state: 'Normal',
-    atr: 250,
-    atr_pct: 1.1,
-    average_range_pct: 1.0,
+  estimators: {
+    close_to_close: 0.14,
     parkinson: 0.13,
     garman_klass: 0.13,
     rogers_satchell: 0.13,
+    yang_zhang: 0.14,
   },
-  gaps: {
-    threshold_pct: 0.25,
-    sessions: 247,
-    gap_up_pct_of_sessions: 20,
-    gap_down_pct_of_sessions: 15,
-    up: { n: 0 },
-    down: { n: 0 },
-    distribution: { edges: [], counts: [] },
+  regime: { level: 'Normal', trend: 'Stable', percentile: 45, short_over_long: 1 },
+  trend: [{ length: 50, value: 22400, distance_pct: 0.45, above: true }],
+  price: LINE,
+  averages: { '50': LINE },
+  drawdown: LINE,
+  returns_line: LINE,
+  meta: {
+    ...META,
+    preset: '5y',
+    preset_label: '5 years',
+    symbol: 'NIFTY',
+    exchange: 'NSE_INDEX',
+    timeframe: 'D',
+    timeframe_label: 'Daily',
+    candles: 1240,
+    first: '2021-03-08',
+    last: '2026-03-06',
+    periods_per_year: 252,
+    rolling: 20,
+    kind: 'simple',
+    risk_free_pct: 6.5,
+    benchmark: null,
   },
-  histogram: { edges: [-0.01, 0, 0.01], counts: [100, 147] },
-  years: [{ year: 2026, return: 0.02, sessions: 45, partial: true }],
-  month_grid: { '2026': [0.01, 0.01, null, null, null, null, null, null, null, null, null, null] },
-  seasonality: { weekday: [], month: [] },
-  series: {
-    dates: ['2026-03-05', '2026-03-06'],
-    close: [22400, 22500],
-    drawdown: [0, 0],
-    volatility: [null, 0.12],
-  },
-  meta: { ...META, symbol: 'NIFTY', exchange: 'NSE_INDEX' },
   quality: {},
-} satisfies Profile
+} satisfies OverviewData
 
 const MATRIX: CorrelationResult = {
   matrix: {
@@ -214,44 +202,67 @@ describe('Quant Research page', () => {
   })
 
   it('lists the datasets Historify holds', async () => {
+    harness.section.mockResolvedValue(OVERVIEW)
     renderWithQuery(<QuantResearch />)
+    await userEvent.click(await screen.findByRole('button', { name: 'Data and quality' }))
     expect(await screen.findByText('Datasets (3)')).toBeInTheDocument()
     expect(screen.getByText('SBIN')).toBeInTheDocument()
   })
 
-  it('profiles the picked symbol over the chosen period', async () => {
-    harness.profile.mockResolvedValue(PROFILE)
+  it('opens on the overview of NIFTY with the default filters', async () => {
+    harness.section.mockResolvedValue(OVERVIEW)
     renderWithQuery(<QuantResearch />)
-    await userEvent.click(await screen.findByRole('tab', { name: 'Single symbol' }))
-    await userEvent.click(screen.getByRole('button', { name: 'Calculate' }))
-    await waitFor(() => expect(harness.profile).toHaveBeenCalled())
-    expect(harness.profile.mock.calls[0][0]).toMatchObject({
+    expect(await screen.findByText('Last close')).toBeInTheDocument()
+    expect(harness.section.mock.calls[0][0]).toBe('overview')
+    expect(harness.section.mock.calls[0][1]).toMatchObject({
       symbol: 'NIFTY',
       exchange: 'NSE_INDEX',
-      period: { preset: '1y' },
-      risk_free: 0,
-      gap_threshold: 0.25,
+      timeframe: 'D',
+      period: { preset: '5y' },
+      rolling: 20,
+      kind: 'simple',
+      risk_free: 6.5,
     })
-    expect(await screen.findByText('Return over the period')).toBeInTheDocument()
     expect(screen.getAllByText('+8.10%')).toHaveLength(2)
+    expect(screen.getByText(/1,240 candles from Historify/)).toBeInTheDocument()
+  })
+
+  it('asks for the section the trader opens', async () => {
+    harness.section.mockResolvedValue(OVERVIEW)
+    renderWithQuery(<QuantResearch />)
+    await screen.findByText('Last close')
+    await userEvent.click(screen.getByRole('button', { name: 'Risk' }))
+    await waitFor(() =>
+      expect(harness.section.mock.calls.some(([name]) => name === 'risk')).toBe(true)
+    )
+    expect(screen.getByRole('button', { name: 'Risk' })).toHaveAttribute('aria-current', 'page')
   })
 
   it('shows the server sentence when it refuses', async () => {
-    harness.profile.mockRejectedValue({
+    harness.section.mockRejectedValue({
       response: { data: { message: 'Historify has no daily history for NIFTY (NSE_INDEX).' } },
     })
     renderWithQuery(<QuantResearch />)
-    await userEvent.click(await screen.findByRole('tab', { name: 'Single symbol' }))
-    await userEvent.click(screen.getByRole('button', { name: 'Calculate' }))
     expect(
       await screen.findByText('Historify has no daily history for NIFTY (NSE_INDEX).')
     ).toBeInTheDocument()
   })
 
+  it('explains every metric in the reference', async () => {
+    harness.section.mockResolvedValue(OVERVIEW)
+    renderWithQuery(<QuantResearch />)
+    await userEvent.click(await screen.findByRole('button', { name: 'Metric reference' }))
+    expect(screen.getByText('Yang-Zhang')).toBeInTheDocument()
+    await userEvent.type(screen.getByRole('textbox', { name: 'Search metrics' }), 'hurst')
+    expect(screen.getByText('Hurst exponent')).toBeInTheDocument()
+    expect(screen.queryByText('Yang-Zhang')).not.toBeInTheDocument()
+  })
+
   it('shows a matrix cell with its sample size and opens the pair', async () => {
     harness.correlation.mockResolvedValue(MATRIX)
+    harness.section.mockResolvedValue(OVERVIEW)
     renderWithQuery(<QuantResearch />)
-    await userEvent.click(await screen.findByRole('tab', { name: 'Correlation matrix' }))
+    await userEvent.click(await screen.findByRole('button', { name: 'Correlation matrix' }))
     await userEvent.click(screen.getByRole('button', { name: 'Calculate' }))
     await waitFor(() => expect(harness.correlation).toHaveBeenCalled())
     expect(harness.correlation.mock.calls[0][0]).toMatchObject({
@@ -263,9 +274,9 @@ describe('Quant Research page', () => {
     await userEvent.click(cells[0])
     expect(screen.getByText(/From 247 paired returns/)).toBeInTheDocument()
     await userEvent.click(screen.getByRole('button', { name: 'Open in pair analysis' }))
-    expect(screen.getByRole('tab', { name: 'Pair analysis' })).toHaveAttribute(
-      'aria-selected',
-      'true'
+    expect(screen.getByRole('button', { name: 'Cross-asset pair' })).toHaveAttribute(
+      'aria-current',
+      'page'
     )
     expect(screen.getByRole('button', { name: 'BANKNIFTY (NSE_INDEX)' })).toBeInTheDocument()
   })

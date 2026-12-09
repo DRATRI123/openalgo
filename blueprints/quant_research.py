@@ -7,6 +7,7 @@ Endpoints:
     POST /quant-research/api/compare     - several instruments against a benchmark
     POST /quant-research/api/correlation - correlation matrix of returns
     POST /quant-research/api/pair        - rolling correlation, breakdowns, beta and lead-lag
+    POST /quant-research/api/section/<name> - one terminal section for the shared filters
 """
 
 from __future__ import annotations
@@ -25,6 +26,7 @@ from services.quant_research_service import (
     get_profile,
     get_quality,
 )
+from services.quant_research_terminal_service import get_section
 from utils.logging import get_logger
 from utils.session import check_session_validity
 
@@ -84,3 +86,12 @@ def correlation() -> tuple[Response, int]:
 def pair() -> tuple[Response, int]:
     """Rolling correlation, breakdowns, regression and lead-lag of two instruments."""
     return _respond(get_pair, "The pair analysis could not be calculated. Try again.")
+
+
+@quant_research_bp.route("/quant-research/api/section/<name>", methods=["POST"])
+@check_session_validity
+def section(name: str) -> tuple[Response, int]:
+    """One section of the terminal (overview, returns, volatility, ...) for the filters sent."""
+    return _respond(
+        lambda body: get_section(name, body), "This section could not be calculated. Try again."
+    )

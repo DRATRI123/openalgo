@@ -60,10 +60,15 @@ TIMEFRAME_LABELS = {
     "W": "Weekly",
     "M": "Monthly",
     "1m": "1 minute",
+    "2m": "2 minutes",
+    "3m": "3 minutes",
     "5m": "5 minutes",
+    "10m": "10 minutes",
     "15m": "15 minutes",
     "30m": "30 minutes",
     "1h": "1 hour",
+    "2h": "2 hours",
+    "4h": "4 hours",
 }
 EARLIEST = date(1990, 1, 1)
 MAX_COMPARE = 20

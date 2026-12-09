@@ -27,10 +27,42 @@ fix, live in [docs/releases](releases/).
   to 50 symbols with every cell's sample size, 95% interval and p-value
   adjusted for the number of pairs; rolling correlation, breakdown episodes,
   beta and lead-lag for any two.
+- **A research terminal for one symbol**: a section menu and one filter bar
+  (symbol, timeframe, period, rolling window, simple or log returns,
+  benchmark, risk-free rate, gap threshold) shared by nine sections.
+  Overview; Price statistics (body, wicks, range, true range, gap, close
+  location, doji, inside and outside bars, streaks with how often a run of
+  the same length continued); Returns (distribution, Jarque-Bera,
+  D'Agostino, Shapiro-Wilk, Anderson-Darling and Lilliefors tests, normal
+  against Student-t fit, Q-Q plot, tail counts against the normal, extremes,
+  returns after an up or a down candle); Volatility (close to close,
+  Parkinson, Garman-Klass, Rogers-Satchell and Yang-Zhang, ATR, windows from
+  5 to 200 candles, clustering tests, Low, Normal and High regimes with their
+  transitions, and ARCH, GARCH, GJR-GARCH and EGARCH fits on daily, weekly or
+  monthly data); Intraday (every candle slot across sessions, the latest
+  session against the earlier ones with z-scores and percentiles, opening
+  range breakouts, when the high and low of the day formed); Seasonality
+  (weekday, month, week of month, turn of the month and the sessions around
+  holidays, each with its test and an adjusted p-value); Gaps and ranges;
+  Time series (ACF, PACF, Ljung-Box, runs test, variance ratios, ADF,
+  Phillips-Perron and KPSS, Hurst and DFA); Risk (drawdown episodes, VaR and
+  expected shortfall three ways, Sharpe, Sortino, Calmar, Omega, Ulcer and
+  more, and beta, capture and tracking error against the benchmark).
+- **Every figure shows its sample size**, every percentage of candles its
+  95% interval, and a regime or percentile is judged only on history up to
+  that candle. The Metric reference lists the formula, inputs, unit,
+  missing-data handling and limits of each figure. Every section exports CSV
+  and JSON, and prints to PDF from the browser.
+- **New timeframes**: 2, 3 and 10 minutes, 2 and 4 hours, built from
+  1-minute candles from 09:15, plus weekly and monthly.
+- **Three new Python packages**, installed by `uv sync`: statsmodels (the
+  time-series tests), scikit-learn and arch (the GARCH family). They load
+  only when a section that needs them is opened.
 - **What it does not do yet**: no split or bonus adjustment (prices are as
   stored), no continuous futures across expiries, no cointegration,
-  probability builder, regimes, portfolio or backtesting modules. Intraday
-  timeframes cover at most two years and ten symbols.
+  candlestick pattern research, Monte Carlo, regime models, custom formulas,
+  backtesting or Excel export. Intraday timeframes cover at most two years
+  and ten symbols.
 
 ### Tools: Intraday Average
 

@@ -376,6 +376,8 @@ async function post<T>(path: string, body: unknown, what: string): Promise<T> {
 }
 
 export const quantResearchApi = {
+  section: <T>(name: string, body: unknown) =>
+    post<T>(`/quant-research/api/section/${name}`, body, name),
   inventory: async (): Promise<Inventory> => {
     const response = await webClient.get<unknown>('/quant-research/api/inventory')
     return unwrap<Inventory>(response.data, 'inventory')

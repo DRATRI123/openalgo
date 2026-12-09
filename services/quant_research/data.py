@@ -12,6 +12,7 @@ or a two-day return paired with a one-day one.
 
 from __future__ import annotations
 
+import math
 from dataclasses import dataclass, field
 from datetime import date, datetime, time, timedelta
 from typing import Literal
@@ -25,20 +26,32 @@ from database import historify_db
 IST = ZoneInfo("Asia/Kolkata")
 
 #: Intraday timeframes and their length in minutes. Historify stores 1-minute
-#: candles and builds the others from them.
-INTRADAY_MINUTES: dict[str, int] = {"1m": 1, "5m": 5, "15m": 15, "30m": 30, "1h": 60}
+#: candles and builds the others from them, anchored on each session's open.
+INTRADAY_MINUTES: dict[str, int] = {
+    "1m": 1,
+    "2m": 2,
+    "3m": 3,
+    "5m": 5,
+    "10m": 10,
+    "15m": 15,
+    "30m": 30,
+    "1h": 60,
+    "2h": 120,
+    "4h": 240,
+}
 TIMEFRAMES: tuple[str, ...] = ("D", "W", "M", *INTRADAY_MINUTES)
-#: Observations a year at each timeframe, for annualising. Intraday counts
-#: assume the 375-minute NSE session.
+#: Minutes in the NSE cash session, which intraday annualising assumes.
+SESSION_MINUTES = 375
+#: Observations a year at each timeframe, for annualising. An intraday
+#: session holds ceil(375 / length) candles, the last one possibly short.
 PERIODS_PER_YEAR: dict[str, float] = {
     "D": 252.0,
     "W": 52.0,
     "M": 12.0,
-    "1m": 252.0 * 375,
-    "5m": 252.0 * 75,
-    "15m": 252.0 * 25,
-    "30m": 252.0 * 13,
-    "1h": 252.0 * 7,
+    **{
+        name: 252.0 * math.ceil(SESSION_MINUTES / minutes)
+        for name, minutes in INTRADAY_MINUTES.items()
+    },
 }
 #: Intraday history is read one instrument at a time and kept whole in
 #: memory, so its window is capped.
@@ -178,6 +191,24 @@ def resample_closes(close: pd.Series, timeframe: str) -> pd.Series:
     if timeframe == "M":
         return close.resample("ME").last().dropna()
     return close
+
+
+def resample_bars(frame: pd.DataFrame, timeframe: str) -> pd.DataFrame:
+    """Daily candles as weekly or monthly ones, labelled as ``resample_closes`` labels them."""
+    if timeframe not in ("W", "M"):
+        return frame
+    rule = "W-FRI" if timeframe == "W" else "ME"
+    grouped = frame.resample(rule)
+    out = pd.DataFrame(
+        {
+            "open": grouped["open"].first(),
+            "high": grouped["high"].max(),
+            "low": grouped["low"].min(),
+            "close": grouped["close"].last(),
+            "volume": grouped["volume"].sum(min_count=1),
+        }
+    )
+    return out.dropna(subset=["open", "high", "low", "close"])
 
 
 def returns(close: pd.Series, kind: ReturnKind, intraday: bool) -> pd.Series:

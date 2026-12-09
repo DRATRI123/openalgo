@@ -120,10 +120,15 @@ export const TIMEFRAME_UNIT: Record<string, string> = {
   W: 'week',
   M: 'month',
   '1m': 'minute',
+  '2m': '2-minute bar',
+  '3m': '3-minute bar',
   '5m': '5-minute bar',
+  '10m': '10-minute bar',
   '15m': '15-minute bar',
   '30m': '30-minute bar',
   '1h': 'hour bar',
+  '2h': '2-hour bar',
+  '4h': '4-hour bar',
 }
 
 function csvCell(value: Cell): string {

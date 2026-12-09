@@ -183,6 +183,9 @@ dependencies = [
   # Holds the agent's own secret key in Windows Credential Manager or the macOS
   # Keychain; Linux keeps it in an owner-only file instead (database/agent_vault.py).
   "keyring==25.7.0",
+  "statsmodels>=0.14",
+  "scikit-learn>=1.5",
+  "arch>=7.0",
 ]
 
 [tool.uv]
